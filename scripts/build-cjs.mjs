@@ -3,8 +3,9 @@
 // and an empty `dist/index.cjs` so a runtime `require` doesn't fail.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const dist = new URL('../dist/', import.meta.url).pathname;
+const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 
 for (const file of readdirSync(dist)) {
   if (!file.endsWith('.d.ts')) continue;
