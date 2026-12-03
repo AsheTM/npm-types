@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.2] - 2026-12-03
+
+### Fixed
+
+- `Brand<T, Name>`: a branded type from a CommonJS project (`require`, `.d.cts`) now matches the same branded type from an ESM project. The brand key is a string (`__brand`) instead of a `unique symbol`, which each copy declared on its own. A `Brand` from 1.3.0 or 1.3.1 does not match one from 1.3.2 if both versions are installed ([#45](https://github.com/AsheTM/npm-types/issues/45)).
+- `npm run build` works when the repository path has a space, and on Windows ([#46](https://github.com/AsheTM/npm-types/issues/46)).
+
 ## [1.3.1] - 2026-11-16
 
 ### Fixed

@@ -222,6 +222,8 @@ type D = SnakeCase<'user-name id'>; // 'user_name_id'
 
 `Brand<T, Name>` tags `T` with a name, so two types with the same shape can't be mixed up. A branded value is still a `T`; a plain `T` must be cast to get the brand.
 
+The brand is a type-only `__brand` key (nothing at runtime), so the same `Brand` from an ESM and a CommonJS project match. A `Brand` from 1.3.0 or 1.3.1 does not match one from 1.3.2+ if both versions are installed.
+
 ```ts
 type UserId = Brand<string, 'UserId'>;
 type OrderId = Brand<string, 'OrderId'>;

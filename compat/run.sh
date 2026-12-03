@@ -2,7 +2,8 @@
 # Type-checks `compat/` against the built package with old and new TypeScript versions.
 # `@ashetm/types` is linked to the package root, so `types`, `typesVersions` and `exports` are used like in a real install.
 # TypeScript 6+ removed `moduleResolution: node`, so it uses `bundler`.
-# `consumer.cts` / `consumer.mts` check the `require` / `import` conditions of `exports` (TypeScript 4.7+).
+# `consumer.cts` / `consumer.mts` check the `require` / `import` conditions of `exports` (TypeScript 4.7+),
+# `brand-lib.cts` / `brand-app.mts` that both copies give the same `Brand`.
 set -e
 
 cd "$(dirname "$0")"
