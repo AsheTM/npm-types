@@ -9,5 +9,5 @@
     "skipLibCheck": false,
     "noEmit": true
   },
-  "files": ["consumer.cts", "consumer.mts"]
+  "files": ["consumer.cts", "consumer.mts", "brand-lib.cts", "brand-app.mts"]
 }
