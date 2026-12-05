@@ -199,3 +199,17 @@ interface Settings {
   assertTrue<Equals<DeepMutable<DeepReadonly<Settings>>, Settings>>();
   assertTrue<Equals<DeepMutable<Date>, Date>>();
 }
+
+// Deep types: should keep `unknown` and `any` as they are
+{
+  // GIVEN
+  type Response = { data: unknown; raw: any };
+
+  // WHEN / THEN
+  assertTrue<Equals<DeepPartial<Response>, { data?: unknown; raw?: any }>>();
+  assertTrue<Equals<DeepReadonly<Response>, { readonly data: unknown; readonly raw: any }>>();
+  assertTrue<Equals<DeepRequired<Response>, { data: unknown; raw: any }>>();
+  assertTrue<Equals<DeepMutable<Response>, { data: unknown; raw: any }>>();
+  accept<DeepPartial<Response>>({ data: null });
+  accept<DeepReadonly<Response>>({ data: undefined, raw: 1 });
+}

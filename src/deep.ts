@@ -20,7 +20,7 @@ type Builtin =
  *
  * - Arrays and tuples: items are deep partial, tuples keep their length.
  * - `Map` and `Set` (readonly too): values are deep partial, `Map` keys are kept.
- * - Primitives, functions, `Date`, `RegExp`, `Error`, `Promise`, `WeakMap` and `WeakSet` are kept as they are.
+ * - `unknown`, `any`, primitives, functions, `Date`, `RegExp`, `Error`, `Promise`, `WeakMap` and `WeakSet` are kept as they are.
  *
  * @example
  * ```ts
@@ -33,26 +33,28 @@ type Builtin =
  * ```
  */
 // `Map` and `Set` are checked before `Builtin`: a `Map` or a `Set` of objects is assignable to `WeakMap` or `WeakSet`
-export type DeepPartial<T> = T extends Map<infer K, infer V>
-  ? Map<K, DeepPartial<V>>
-  : T extends ReadonlyMap<infer K, infer V>
-    ? ReadonlyMap<K, DeepPartial<V>>
-    : T extends Set<infer U>
-      ? Set<DeepPartial<U>>
-      : T extends ReadonlySet<infer U>
-        ? ReadonlySet<DeepPartial<U>>
-        : T extends Builtin
-          ? T
-          : T extends ReadonlyArray<unknown>
-            ? { [K in keyof T]: DeepPartial<T[K]> }
-            : { [K in keyof T]?: DeepPartial<T[K]> };
+export type DeepPartial<T> = unknown extends T
+  ? T // `unknown` and `any` are kept: a mapped type would turn `unknown` into `{}`
+  : T extends Map<infer K, infer V>
+    ? Map<K, DeepPartial<V>>
+    : T extends ReadonlyMap<infer K, infer V>
+      ? ReadonlyMap<K, DeepPartial<V>>
+      : T extends Set<infer U>
+        ? Set<DeepPartial<U>>
+        : T extends ReadonlySet<infer U>
+          ? ReadonlySet<DeepPartial<U>>
+          : T extends Builtin
+            ? T
+            : T extends ReadonlyArray<unknown>
+              ? { [K in keyof T]: DeepPartial<T[K]> }
+              : { [K in keyof T]?: DeepPartial<T[K]> };
 
 /**
  * `T` with every property `readonly`, at every level.
  *
  * - Arrays and tuples become readonly arrays and tuples, with deep readonly items.
  * - `Map` and `Set` become `ReadonlyMap` and `ReadonlySet`, with deep readonly values (`Map` keys are kept).
- * - Primitives, functions, `Date`, `RegExp`, `Error`, `Promise`, `WeakMap` and `WeakSet` are kept as they are.
+ * - `unknown`, `any`, primitives, functions, `Date`, `RegExp`, `Error`, `Promise`, `WeakMap` and `WeakSet` are kept as they are.
  *
  * @example
  * ```ts
@@ -66,13 +68,15 @@ export type DeepPartial<T> = T extends Map<infer K, infer V>
  * settings.tags.push('b'); // error
  * ```
  */
-export type DeepReadonly<T> = T extends ReadonlyMap<infer K, infer V>
-  ? ReadonlyMap<K, DeepReadonly<V>>
-  : T extends ReadonlySet<infer U>
-    ? ReadonlySet<DeepReadonly<U>>
-    : T extends Builtin
-      ? T
-      : { readonly [K in keyof T]: DeepReadonly<T[K]> };
+export type DeepReadonly<T> = unknown extends T
+  ? T // `unknown` and `any` are kept: a mapped type would turn `unknown` into `{}`
+  : T extends ReadonlyMap<infer K, infer V>
+    ? ReadonlyMap<K, DeepReadonly<V>>
+    : T extends ReadonlySet<infer U>
+      ? ReadonlySet<DeepReadonly<U>>
+      : T extends Builtin
+        ? T
+        : { readonly [K in keyof T]: DeepReadonly<T[K]> };
 
 /**
  * `T` with every property required, at every level: `?` is removed, with the `undefined` that came
@@ -80,7 +84,7 @@ export type DeepReadonly<T> = T extends ReadonlyMap<infer K, infer V>
  *
  * - Arrays: items are deep required. Tuples: optional items become required.
  * - `Map` and `Set` (readonly too): values are deep required, `Map` keys are kept.
- * - Primitives, functions, `Date`, `RegExp`, `Error`, `Promise`, `WeakMap` and `WeakSet` are kept as they are.
+ * - `unknown`, `any`, primitives, functions, `Date`, `RegExp`, `Error`, `Promise`, `WeakMap` and `WeakSet` are kept as they are.
  *
  * @example
  * ```ts
@@ -91,28 +95,30 @@ export type DeepReadonly<T> = T extends ReadonlyMap<infer K, infer V>
  * const defaults: DeepRequired<Options> = { retry: { count: 3, delay: 100 } };
  * ```
  */
-export type DeepRequired<T> = T extends Map<infer K, infer V>
-  ? Map<K, DeepRequired<V>>
-  : T extends ReadonlyMap<infer K, infer V>
-    ? ReadonlyMap<K, DeepRequired<V>>
-    : T extends Set<infer U>
-      ? Set<DeepRequired<U>>
-      : T extends ReadonlySet<infer U>
-        ? ReadonlySet<DeepRequired<U>>
-        : T extends Builtin
-          ? T
-          : T extends ReadonlyArray<unknown>
-            ? number extends T['length']
-              ? { [K in keyof T]: DeepRequired<T[K]> } // `-?` on an array would also remove `undefined` from its items
-              : { [K in keyof T]-?: DeepRequired<T[K]> }
-            : { [K in keyof T]-?: DeepRequired<T[K]> };
+export type DeepRequired<T> = unknown extends T
+  ? T // `unknown` and `any` are kept: a mapped type would turn `unknown` into `{}`
+  : T extends Map<infer K, infer V>
+    ? Map<K, DeepRequired<V>>
+    : T extends ReadonlyMap<infer K, infer V>
+      ? ReadonlyMap<K, DeepRequired<V>>
+      : T extends Set<infer U>
+        ? Set<DeepRequired<U>>
+        : T extends ReadonlySet<infer U>
+          ? ReadonlySet<DeepRequired<U>>
+          : T extends Builtin
+            ? T
+            : T extends ReadonlyArray<unknown>
+              ? number extends T['length']
+                ? { [K in keyof T]: DeepRequired<T[K]> } // `-?` on an array would also remove `undefined` from its items
+                : { [K in keyof T]-?: DeepRequired<T[K]> }
+              : { [K in keyof T]-?: DeepRequired<T[K]> };
 
 /**
  * `T` without `readonly`, at every level.
  *
  * - Readonly arrays and tuples become mutable, with deep mutable items.
  * - `ReadonlyMap` and `ReadonlySet` become `Map` and `Set`, with deep mutable values (`Map` keys are kept).
- * - Primitives, functions, `Date`, `RegExp`, `Error`, `Promise`, `WeakMap` and `WeakSet` are kept as they are.
+ * - `unknown`, `any`, primitives, functions, `Date`, `RegExp`, `Error`, `Promise`, `WeakMap` and `WeakSet` are kept as they are.
  *
  * @example
  * ```ts
@@ -123,10 +129,12 @@ export type DeepRequired<T> = T extends Map<infer K, infer V>
  * settings.tags.push('a'); // allowed
  * ```
  */
-export type DeepMutable<T> = T extends ReadonlyMap<infer K, infer V>
-  ? Map<K, DeepMutable<V>>
-  : T extends ReadonlySet<infer U>
-    ? Set<DeepMutable<U>>
-    : T extends Builtin
-      ? T
-      : { -readonly [K in keyof T]: DeepMutable<T[K]> };
+export type DeepMutable<T> = unknown extends T
+  ? T // `unknown` and `any` are kept: a mapped type would turn `unknown` into `{}`
+  : T extends ReadonlyMap<infer K, infer V>
+    ? Map<K, DeepMutable<V>>
+    : T extends ReadonlySet<infer U>
+      ? Set<DeepMutable<U>>
+      : T extends Builtin
+        ? T
+        : { -readonly [K in keyof T]: DeepMutable<T[K]> };
