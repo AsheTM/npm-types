@@ -64,6 +64,7 @@ export const checks: [
   Equals<DeepPartial<Map<{ id: number }, { name: string }>>, Map<{ id: number }, { name?: string }>>,
   Equals<DeepPartial<Set<{ id: number }>>, Set<{ id?: number }>>,
   Equals<DeepPartial<Date>, Date>,
+  Equals<DeepPartial<{ data: unknown }>, { data?: unknown }>,
   // DeepReadonly
   Equals<DeepReadonly<{ a: { b: number[] } }>, { readonly a: { readonly b: readonly number[] } }>,
   Equals<DeepReadonly<Map<string, { name: string }>>, ReadonlyMap<string, { readonly name: string }>>,
@@ -74,6 +75,8 @@ export const checks: [
   Equals<DeepRequired<[string, number?]>, [string, number]>,
   Equals<DeepMutable<{ readonly a: readonly { readonly b: number }[] }>, { a: { b: number }[] }>,
   Equals<DeepMutable<ReadonlyMap<string, { readonly name: string }>>, Map<string, { name: string }>>,
+  Equals<DeepReadonly<{ data: unknown }>, { readonly data: unknown }>,
+  Equals<DeepRequired<{ data?: unknown }>, { data: unknown }>,
   // Prettify, PartialBy, RequiredBy
   Equals<Prettify<{ a: 1 } & { b?: 2 }>, { a: 1; b?: 2 }>,
   Equals<PartialBy<User, 'id'>, { name: string; nickname?: string; readonly id?: number }>,
@@ -98,4 +101,4 @@ export const checks: [
   Equals<OptionalKeys<User>, 'nickname'>,
   Equals<RequiredKeys<User>, 'id' | 'name'>,
   Equals<Entries<{ a: 1; b: 'x' }>, (['a', 1] | ['b', 'x'])[]>,
-] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true];
+] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true];
