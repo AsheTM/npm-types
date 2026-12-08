@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-08
+
+### Changed
+
+- `KebabCase`, `SnakeCase` and `CamelCase` split an acronym from the next word, and `CamelCase` also splits on lowercase → uppercase changes, like `KebabCase` ([#52](https://github.com/AsheTM/npm-types/issues/52)):
+
+  | Type | Before | Now |
+  |------|--------|-----|
+  | `KebabCase<'XMLHttpRequest'>` | `'xmlhttp-request'` | `'xml-http-request'` |
+  | `SnakeCase<'APIKey'>` | `'apikey'` | `'api_key'` |
+  | `CamelCase<'XMLHttpRequest'>` | `'xMLHttpRequest'` | `'xmlHttpRequest'` |
+  | `CamelCase<'getHTTPResponse'>` | `'getHTTPResponse'` | `'getHttpResponse'` |
+  | `CamelCase<'userID'>` | `'userID'` | `'userId'` |
+
 ## [1.3.3] - 2026-12-05
 
 ### Fixed

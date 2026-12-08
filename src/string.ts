@@ -9,12 +9,32 @@ type State = 'start' | 'lower' | 'upper' | 'delimiter';
 // A lowercase letter, a digit or any other character that has no uppercase
 type IsLower<C extends string> = C extends Lowercase<C> ? true : false;
 
-// The output for one character: a new word starts after a delimiter, or on a lowercase → uppercase change
-type Piece<C extends string, Before extends State, Separator extends string> = C extends Delimiter
-  ? ''
+// A lowercase letter (not a digit): the next word starts at the capital before it (`XMLHttp` → `xml-http`)
+type NextIsLowerLetter<Rest extends string> = Rest extends `${infer N}${string}`
+  ? N extends Uppercase<N>
+    ? false
+    : true
+  : false;
+
+// A new word starts after a delimiter, on a lowercase → uppercase change, or at the last capital of an acronym
+type StartsWord<C extends string, Before extends State, Rest extends string> = Before extends 'delimiter'
+  ? true
   : IsLower<C> extends true
-    ? `${Before extends 'delimiter' ? Separator : ''}${C}`
-    : `${Before extends 'delimiter' | 'lower' ? Separator : ''}${Lowercase<C>}`;
+    ? false
+    : Before extends 'lower'
+      ? true
+      : Before extends 'upper'
+        ? NextIsLowerLetter<Rest>
+        : false;
+
+// The output for one character. An empty `Separator` means camelCase: a new word starts with a capital.
+type Piece<C extends string, Before extends State, Rest extends string, Separator extends string> = C extends Delimiter
+  ? ''
+  : StartsWord<C, Before, Rest> extends true
+    ? Separator extends ''
+      ? Uppercase<C>
+      : `${Separator}${Lowercase<C>}`
+    : Lowercase<C>;
 
 type NextState<C extends string, Before extends State> = C extends Delimiter
   ? Before extends 'start'
@@ -26,11 +46,12 @@ type NextState<C extends string, Before extends State> = C extends Delimiter
 
 type Separate<S extends string, Separator extends string, Result extends string = '', Before extends State = 'start'> =
   S extends `${infer C}${infer Rest}`
-    ? Separate<Rest, Separator, `${Result}${Piece<C, Before, Separator>}`, NextState<C, Before>>
+    ? Separate<Rest, Separator, `${Result}${Piece<C, Before, Rest, Separator>}`, NextState<C, Before>>
     : Result;
 
 /**
- * `S` in kebab-case. Words are split on `_`, `-`, spaces and lowercase → uppercase changes.
+ * `S` in kebab-case. Words are split on `_`, `-`, spaces, lowercase → uppercase changes and before the
+ * last capital of an acronym (`XMLHttp`).
  * `string` stays `string`.
  *
  * Needs TypeScript 4.1+ (about 40 characters on TypeScript 4.1–4.4).
@@ -40,12 +61,14 @@ type Separate<S extends string, Separator extends string, Result extends string 
  * type A = KebabCase<'userId'>; // 'user-id'
  * type B = KebabCase<'USER_ID'>; // 'user-id'
  * type C = KebabCase<'UserID'>; // 'user-id'
+ * type D = KebabCase<'XMLHttpRequest'>; // 'xml-http-request'
  * ```
  */
 export type KebabCase<S extends string> = string extends S ? string : Separate<S, '-'>;
 
 /**
- * `S` in snake_case. Words are split on `_`, `-`, spaces and lowercase → uppercase changes.
+ * `S` in snake_case. Words are split on `_`, `-`, spaces, lowercase → uppercase changes and before the
+ * last capital of an acronym (`XMLHttp`).
  * `string` stays `string`.
  *
  * Needs TypeScript 4.1+ (about 40 characters on TypeScript 4.1–4.4).
@@ -58,19 +81,9 @@ export type KebabCase<S extends string> = string extends S ? string : Separate<S
  */
 export type SnakeCase<S extends string> = string extends S ? string : Separate<S, '_'>;
 
-type ToUnderscores<S extends string, Result extends string = ''> = S extends `${infer C}${infer Rest}`
-  ? ToUnderscores<Rest, `${Result}${C extends Delimiter ? '_' : C}`>
-  : Result;
-
-// An all-uppercase word (`ID`) is lowercased first, so it becomes `Id`
-type Word<W extends string> = W extends Uppercase<W> ? Capitalize<Lowercase<W>> : Capitalize<W>;
-
-type JoinWords<S extends string, Result extends string = ''> = S extends `${infer W}_${infer Rest}`
-  ? JoinWords<Rest, `${Result}${Word<W>}`>
-  : `${Result}${Word<S>}`;
-
 /**
- * `S` in camelCase. Words are split on `_`, `-` and spaces; all-uppercase words are lowercased first.
+ * `S` in camelCase. Words are split like `KebabCase`, then lowercased and joined, with an uppercase first
+ * letter from the second word.
  * `string` stays `string`.
  *
  * Needs TypeScript 4.1+ (about 40 characters on TypeScript 4.1–4.4).
@@ -80,6 +93,7 @@ type JoinWords<S extends string, Result extends string = ''> = S extends `${infe
  * type A = CamelCase<'user_id'>; // 'userId'
  * type B = CamelCase<'USER_ID'>; // 'userId'
  * type C = CamelCase<'user-name id'>; // 'userNameId'
+ * type D = CamelCase<'getHTTPResponse'>; // 'getHttpResponse'
  * ```
  */
-export type CamelCase<S extends string> = string extends S ? string : Uncapitalize<JoinWords<ToUnderscores<S>>>;
+export type CamelCase<S extends string> = string extends S ? string : Separate<S, ''>;
