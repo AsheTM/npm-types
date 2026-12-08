@@ -22,9 +22,11 @@ export const checks: [
   Equals<KebabCase<'userID'>, 'user-id'>,
   Equals<SnakeCase<'USER_ID'>, 'user_id'>,
   Equals<CamelCase<'user-name id'>, 'userNameId'>,
+  Equals<KebabCase<'XMLHttpRequest'>, 'xml-http-request'>,
+  Equals<CamelCase<'getHTTPResponse'>, 'getHttpResponse'>,
   Equals<Tuple<number, 3>, [number, number, number]>,
   Equals<Tuple<number, 42>['length'], 42>,
-] = [true, true, true, true, true, true, true, true];
+] = [true, true, true, true, true, true, true, true, true, true];
 
 export const deepPath: Paths<Tree> = 'children.0.children.0.children.0.children.0.value';
 // @ts-expect-error: more than 9 segments

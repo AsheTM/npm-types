@@ -55,3 +55,19 @@ import { assertTrue, type Equals } from './testing/assert.ts';
   assertTrue<Equals<CamelCase<string>, string>>();
   assertTrue<Equals<CamelCase<'user_id' | 'order_id'>, 'userId' | 'orderId'>>();
 }
+
+// Case types: should split an acronym from the next word
+{
+  // GIVEN / WHEN / THEN
+  assertTrue<Equals<KebabCase<'XMLHttpRequest'>, 'xml-http-request'>>();
+  assertTrue<Equals<KebabCase<'getHTTPResponse'>, 'get-http-response'>>();
+  assertTrue<Equals<KebabCase<'APIKey'>, 'api-key'>>();
+  assertTrue<Equals<KebabCase<'userID'>, 'user-id'>>();
+  assertTrue<Equals<SnakeCase<'APIKey'>, 'api_key'>>();
+  assertTrue<Equals<SnakeCase<'XMLHttpRequest'>, 'xml_http_request'>>();
+  assertTrue<Equals<CamelCase<'XMLHttpRequest'>, 'xmlHttpRequest'>>();
+  assertTrue<Equals<CamelCase<'getHTTPResponse'>, 'getHttpResponse'>>();
+  assertTrue<Equals<CamelCase<'APIKey'>, 'apiKey'>>();
+  assertTrue<Equals<CamelCase<'userID'>, 'userId'>>();
+  assertTrue<Equals<CamelCase<'user__name'>, 'userName'>>();
+}
