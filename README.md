@@ -205,8 +205,8 @@ Needs TypeScript 4.1+.
 
 | Type           | Is                                                                                       |
 |----------------|------------------------------------------------------------------------------------------|
-| `CamelCase<S>` | `S` in camelCase: words split on `_`, `-` and spaces; all-uppercase words lowercased first. |
-| `KebabCase<S>` | `S` in kebab-case: words split on `_`, `-`, spaces and lowercase → uppercase changes.    |
+| `CamelCase<S>` | `S` in camelCase: same words as `KebabCase`, joined with an uppercase first letter from the second word. |
+| `KebabCase<S>` | `S` in kebab-case: words split on `_`, `-`, spaces, lowercase → uppercase changes and acronyms (`XMLHttp` → `xml-http`). |
 | `SnakeCase<S>` | `S` in snake_case: same words as `KebabCase`.                                            |
 
 ```ts
@@ -214,6 +214,8 @@ type A = CamelCase<'user_id'>; // 'userId'
 type B = CamelCase<'USER_ID'>; // 'userId'
 type C = KebabCase<'userID'>; // 'user-id'
 type D = SnakeCase<'user-name id'>; // 'user_name_id'
+type E = KebabCase<'XMLHttpRequest'>; // 'xml-http-request'
+type F = CamelCase<'getHTTPResponse'>; // 'getHttpResponse'
 ```
 
 `string` stays `string`, and a union is converted member by member.
